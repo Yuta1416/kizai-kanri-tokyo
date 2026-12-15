@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v161';
+const APP_VERSION = 'v162';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -513,7 +513,7 @@ let currentCat = '';
 function renderCats() {
   const sidebar = document.getElementById('cat-sidebar');
   if (!sidebar) return;
-  const cats = [...new Set(inv.map(i => i.cat))];
+  const cats = [...new Set(inv.map(i => i.cat))].sort((a, b) => catRank(a) - catRank(b));
   const counts = {};
   cats.forEach(c => counts[c] = inv.filter(i => i.cat === c).length);
   // モバイル用ドロップダウン + デスクトップ用サイドバー（CSSで切替）
