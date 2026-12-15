@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v162';
+const APP_VERSION = 'v163';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -863,10 +863,10 @@ function renderOut() {
         </button>
       </div>`;
     };
-    // カテゴリでまとめて縦に表示
+    // カテゴリでまとめて縦に表示（CAT_ORDER順）
     const groupByCat = list => {
       let html = '', last = null;
-      list.forEach(o => { const c = o.category || 'その他'; if (c !== last) { html += `<div class="pd-cat-head">${escHtml(c)}</div>`; last = c; } html += makeRow(o); });
+      [...list].sort((a, b) => catRank(a.category || 'その他') - catRank(b.category || 'その他')).forEach(o => { const c = o.category || 'その他'; if (c !== last) { html += `<div class="pd-cat-head">${escHtml(c)}</div>`; last = c; } html += makeRow(o); });
       return html;
     };
     const itemRows = groupByCat(ownItems) +
@@ -1010,8 +1010,8 @@ function _renderHistoryInner(container) {
     }
     return bestCat;
   };
-  // 在庫マスターでのカテゴリ出現順
-  const catOrder = [...new Set(inv.map(i => i.cat))];
+  // カテゴリ表示順（CAT_ORDER順。荷だし表順に統一）
+  const catOrder = [...new Set(inv.map(i => i.cat))].sort((a, b) => catRank(a) - catRank(b));
 
   const monthsHtml = Object.entries(monthGroups).map(([ym, projects]) => {
     const projectRows = Object.entries(projects).map(([project, g]) => {
@@ -1575,6 +1575,7 @@ function loanFillCats() {
   const sel = document.getElementById('loan-cat'); if (!sel) return;
   const cats = [];
   loanLoanable().forEach(it => { const c = it.cat || 'その他'; if (!cats.includes(c)) cats.push(c); });
+  cats.sort((a, b) => catRank(a) - catRank(b));
   sel.innerHTML = '<option value="">すべてのカテゴリ</option>' + cats.map(c => `<option value="${escHtml(c)}">${escHtml(c)}</option>`).join('');
   loanFillModels();
 }
@@ -1825,7 +1826,7 @@ function openAddModal() {
   addEditRow = null; addEditOrigModel = '';
   const h3=document.querySelector('#modal-add h3'); if(h3) h3.innerHTML='<i class="ti ti-plus"></i> 機材追加';
   const sb=document.querySelector('#modal-add .btn-primary'); if(sb) sb.innerHTML='追加';
-  const cats=[...new Set(inv.map(i=>i.cat))].sort();
+  const cats=[...new Set(inv.map(i=>i.cat))].sort((a,b)=>catRank(a)-catRank(b));
   const catSel=document.getElementById('add-cat-sel');
   catSel.innerHTML='<option value="">— 新規入力 —</option>'+cats.map(c=>`<option value="${c}">${c}</option>`).join('');
   const makers=[...new Set(inv.map(i=>i.maker))].filter(m=>m!=='—').sort();
@@ -2698,7 +2699,7 @@ document.querySelectorAll('.modal-backdrop').forEach(b => {
 
 function exportCSV() {
   const rows=[['カテゴリ','メーカー','型番・品名','総在庫','残在庫','ステータス','備考']];
-  inv.forEach(i=>rows.push([i.cat,i.maker,i.model,i.total,avail(i),calcSt(i),i.note]));
+  [...inv].sort((a,b)=>catRank(a.cat)-catRank(b.cat)).forEach(i=>rows.push([i.cat,i.maker,i.model,i.total,avail(i),calcSt(i),i.note]));
   const csv=rows.map(r=>r.map(c=>`"${c}"`).join(',')).join('\n');
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
@@ -4057,7 +4058,7 @@ function renderReservations() {
     const free   = g.items.filter(r => r.note === '(在庫管理外)');
     const groupByCat = list => {
       let html = '', last = null;
-      list.forEach(r => { const c = r.category || 'その他'; if (c !== last) { html += `<div class="pd-cat-head">${escHtml(c)}</div>`; last = c; } html += makeRow(r); });
+      [...list].sort((a, b) => catRank(a.category || 'その他') - catRank(b.category || 'その他')).forEach(r => { const c = r.category || 'その他'; if (c !== last) { html += `<div class="pd-cat-head">${escHtml(c)}</div>`; last = c; } html += makeRow(r); });
       return html;
     };
     const rows = groupByCat(own) +
