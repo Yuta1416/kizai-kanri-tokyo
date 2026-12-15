@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v160';
+const APP_VERSION = 'v161';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -550,6 +550,19 @@ const CAT_ICONS = {
   '台車':'ti-forklift','脚立':'ti-stairs','単管':'ti-line','その他資材':'ti-package',
 };
 
+// 在庫タブのカテゴリ表示順（荷だし表テンプレのセクション×列順に合わせた固定順）。
+//   この配列に無いカテゴリは末尾に在庫マスター登録順で並ぶ。新カテゴリが増えても壊れない。
+//   ※語彙ズレ: Cat5e CABLE=荷だし表「LAN CABLE」位置 / トランシーバー=「シーバー」位置 / OTHERS=該当なしで末尾。
+const CAT_ORDER = [
+  'SPEAKER','SPスタンド','SP付属品','Flying device','AMPLIFIER',
+  'CONSOLE','EFFECTER','EQUALIZER','POWER DISTRIBUTER','ポータブルワイヤレスアンプ',
+  'CASSETTE','AUDIO DISTROBUTER','PLAYER','PC','WIRELESS','MICROPHONE','インカム',
+  'Cat5e CABLE','MULTI CABLE','SP CABLE','MIC CABLE','PATCH CABLE','AC CABLE','STAND',
+  'DIRECT BOX','TRANCE BOX','Audio Interfaceｓ','HEAD PHONE','OTHERS CABLE','小物',
+  'カフボックス','トランシーバー','その他','同通','H .Amp','デジタル赤外線','ガイド','OTHERS',
+];
+function catRank(c) { const i = CAT_ORDER.indexOf(c); return i < 0 ? 9999 : i; }
+
 // ===== 一括ステータス変更（選択モード）=====
 // カテゴリをまたいで複数選択→まとめて 修理中/レンタル中/長期不在 に。行番号ベースで確実保存。
 let selectMode = false;
@@ -725,7 +738,7 @@ function renderInventory() {
     groups[item.cat].push(item);
   });
 
-  main.innerHTML = Object.entries(groups).map(([cat, items]) => {
+  main.innerHTML = Object.entries(groups).sort((a, b) => catRank(a[0]) - catRank(b[0])).map(([cat, items]) => {
     const icon = CAT_ICONS[cat] || 'ti-package';
     const cards = items.map(item => {
       const idx = inv.indexOf(item), st = calcSt(item), av = avail(item);
