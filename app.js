@@ -21,7 +21,7 @@ const SELF_LABEL = PEER_LABEL === '東京' ? '大阪' : (PEER_LABEL === '大阪'
 const SELF_LOC   = SELF_LABEL === '大阪' ? 'osaka' : (SELF_LABEL === '東京' ? 'tokyo' : '');
 
 // ★アプリの版番号（画面表示用）。デプロイのたびに service-worker.js の CACHE_NAME と揃えて上げる
-const APP_VERSION = 'v167';
+const APP_VERSION = 'v168';
 
 const SC = {
   'IN':        {cls:'s-in',    icon:'ti-circle-check'},
@@ -1313,7 +1313,6 @@ function openReturn(idx) {
   document.getElementById('ret-qty').value=item.out;
   document.getElementById('ret-qty').max=item.out;
   syncStepper(document.getElementById('ret-qty'));
-  document.getElementById('ret-note').value='';
   openModal('modal-return');
 }
 function openReturnFromOut(oi) {
@@ -1322,12 +1321,11 @@ function openReturnFromOut(oi) {
   document.getElementById('ret-qty').value=o.qty;
   document.getElementById('ret-qty').max=o.qty;
   syncStepper(document.getElementById('ret-qty'));
-  document.getElementById('ret-note').value='';
   openModal('modal-return');
 }
 function doReturn() {
   const item=inv[retIdx], qty=parseInt(document.getElementById('ret-qty').value)||0;
-  const note=document.getElementById('ret-note').value;
+  const note='';
   if(qty<1||qty>item.out){alert('数量が無効です');return;}
   item.out=Math.max(0,item.out-qty);
   const now=new Date().toLocaleString('ja-JP');
